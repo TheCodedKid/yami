@@ -149,7 +149,7 @@ impl App {
             Act::CalMonth(d) => {
                 self.st.cal_month = if d == 0 { 0 } else { self.st.cal_month + d };
             }
-            Act::VolSlider | Act::MicSlider | Act::AppVol(_) | Act::CtlVol | Act::CtlBright | Act::BrightSlider => {}
+            Act::VolSlider | Act::MicSlider | Act::AppVol(_) | Act::CtlVol | Act::CtlBright | Act::BrightSlider | Act::DdcSlider(_) => {}
             Act::BarBg => match button {
                 RMB => {
                     // у бокового бара панель встаёт напротив щелчка, а не у начала бара
@@ -304,20 +304,25 @@ impl App {
             Act::WallPick(_) | Act::WallsScroll => self.walls_scroll(if up { -1 } else { 1 }),
             // ползунки панели управления: шаг 5 %
             Act::CtlVol => audio::step_volume(if up { 1 } else { -1 }),
-            Act::CtlBright => {
-                if let Some(v) = self.st.bright {
-                    self.control_drag(&Act::CtlBright, (v + if up { 0.05 } else { -0.05 }).clamp(0.0, 1.0));
+            // панель управления и значок бара — все экраны; ползунки всплывашки — каждый свой
+            Act::CtlBright | Act::Popup("bright") => {
+                if crate::bright::step_all(&mut self.st, if up { 0.05 } else { -0.05 }) {
+                    self.bright_changed(false);
                 }
             }
-            Act::BrightSlider | Act::Popup("bright") => {
+            Act::BrightSlider => {
                 if let Some(v) = self.st.bright {
                     let v = (v + if up { 0.05 } else { -0.05 }).clamp(0.01, 1.0);
                     self.st.bright = Some(v);
                     crate::bright::set(v);
-                    self.dirty(&SKind::Popup);
-                    if self.st.set.on_bar("bright") {
-                        self.dirty(&SKind::Bar);
-                    }
+                    self.bright_changed(false);
+                }
+            }
+            Act::DdcSlider(i) => {
+                if let Some(d) = self.st.ddc.get_mut(i) {
+                    d.val = (d.val + if up { 0.05 } else { -0.05 }).clamp(0.0, 1.0);
+                    crate::bright::ddc_set(d);
+                    self.bright_changed(false);
                 }
             }
             Act::MicSlider | Act::MicMute => {

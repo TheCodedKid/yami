@@ -60,7 +60,7 @@ pub fn size(kind: &str, st: &State) -> (i32, i32) {
             (420, 44 + 56 + list(st.audio.sinks.len()) + ports + 60 + list(st.audio.sources.len()) + if apps > 0 { 30 + apps * 46 } else { 0 } + media + 50)
         }
         "bright" => {
-            let b_row = if st.bright.is_some() { 50 } else { 0 };
+            let b_row = if st.bright.is_some() { 50 } else { 0 } + 50 * st.ddc.len() as i32;
             let scale = if crate::displays::target_output(&st.disp.outs, st.popup.as_ref().map(|p| p.at.0.as_str()), st.disp.sel).is_some() {
                 16 + 24 + 28 + if st.disp.edited || st.disp.revert.is_some() { 38 } else { 0 }
             } else {
@@ -299,6 +299,12 @@ fn bright(ui: &mut Ui, st: &State, b: R) {
     if let Some(v) = st.bright {
         ui.cv.icon("sun", b.x + 4, y + 18, 2, t.red);
         ui.slider(R::new(b.x + 34, y, b.w - 34, 40), "яркость", v, &format!("{}%", (v * 100.0).round()), 20, Act::BrightSlider);
+        y += 50;
+    }
+    // внешние мониторы с DDC/CI — по ползунку на каждый, подпись — выход и модель
+    for (i, d) in st.ddc.iter().enumerate() {
+        ui.cv.icon("screen", b.x + 4, y + 18, 2, t.red);
+        ui.slider(R::new(b.x + 34, y, b.w - 34, 40), &d.label(), d.val, &format!("{}%", (d.val * 100.0).round()), 20, Act::DdcSlider(i));
         y += 50;
     }
     let nt = ((st.set.night_temp as f32 - 2500.0) / 3500.0).clamp(0.0, 1.0);

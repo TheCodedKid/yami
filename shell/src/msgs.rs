@@ -138,6 +138,7 @@ impl App {
                     self.show_osd("bright");
                 }
             }
+            Msg::Ddc(list, gen) => self.ddc_found(list, gen),
             Msg::Mic(v) => {
                 // модуль убрали, пока нить спрашивала — не показывать
                 let v = if crate::audio::WANT_REC.load(std::sync::atomic::Ordering::Relaxed) { v } else { vec![] };

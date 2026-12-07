@@ -109,6 +109,8 @@ pub enum Act {
     CalMonth(i32),
     VolSlider,
     BrightSlider,
+    /// ползунок яркости монитора с DDC/CI (индекс в st.ddc)
+    DdcSlider(usize),
     /// панель управления (control.rs): вертикальные ползунки громкости и яркости
     CtlVol,
     CtlBright,
@@ -197,7 +199,7 @@ pub enum Act {
 
 impl Act {
     pub fn is_drag(&self) -> bool {
-        matches!(self, Act::SSlider(..) | Act::VolSlider | Act::BrightSlider | Act::CtlVol | Act::CtlBright | Act::MicSlider | Act::AppVol(_) | Act::MediaSeek | Act::TDrag(_) | Act::TSize(_) | Act::MDrag | Act::WDrag(_) | Act::DispDrag(_) | Act::SModDrag(..) | Act::SModNew(_))
+        matches!(self, Act::SSlider(..) | Act::VolSlider | Act::BrightSlider | Act::DdcSlider(_) | Act::CtlVol | Act::CtlBright | Act::MicSlider | Act::AppVol(_) | Act::MediaSeek | Act::TDrag(_) | Act::TSize(_) | Act::MDrag | Act::WDrag(_) | Act::DispDrag(_) | Act::SModDrag(..) | Act::SModNew(_))
     }
 }
 

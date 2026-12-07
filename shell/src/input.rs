@@ -210,6 +210,13 @@ impl App {
                     self.dirty(&SKind::Bar);
                 }
             }
+            Act::DdcSlider(i) => {
+                if let Some(d) = self.st.ddc.get_mut(i) {
+                    d.val = frac.clamp(0.0, 1.0);
+                    crate::bright::ddc_set(d);
+                    self.bright_changed(false);
+                }
+            }
             // панель управления: ползунки стоят, клетки снизу вверх
             Act::CtlVol | Act::CtlBright => {
                 let fy = (1.0 - (y - zone.y as f64) / zone.h.max(1) as f64).clamp(0.0, 1.0) as f32;

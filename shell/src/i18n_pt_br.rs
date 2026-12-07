@@ -268,6 +268,7 @@ const PT_BR: &[(&str, &str)] = &[
     ("bridge", "ponte"),
     ("bright", "brilhante"),
     ("brightness keys", "teclas de brilho"),
+    ("external monitor brightness (DDC/CI)", "brilho de monitores externos (DDC/CI)"),
     ("browser (Firefox, LibreWolf, Floorp, Zen)", "navegador (Firefox, LibreWolf, Floorp, Zen)"),
     ("build and install it (the old one is kept)", "compilar e instalar (a versão anterior é preservada)"),
     ("build and install the chosen signed release", "compilar e instalar a versão assinada escolhida"),
